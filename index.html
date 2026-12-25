@@ -791,16 +791,17 @@ footer{align-items:center}
 
 <script>
 (function(){var t=document.getElementById('cvtrack');if(!t)return;var vids=t.querySelectorAll('video');
-var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}})},{threshold:.35});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}})},{threshold:.01,rootMargin:'0px 300px 400px 300px'});
 vids.forEach(function(v){io.observe(v)});
 function step(d){var c=t.querySelector('.cv');var w=c?c.getBoundingClientRect().width+18:300;
  if(d>0&&t.scrollLeft+t.clientWidth>=t.scrollWidth-5){t.scrollTo({left:0});}else{t.scrollBy({left:d*w});}}
 document.querySelector('#creatives .prev').onclick=function(){step(-1);stop()};
 document.querySelector('#creatives .next').onclick=function(){step(1);stop()};
-var timer=null,inview=false;function start(){if(!timer&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){if(inview)step(1)},3200)}
-function stop(){clearInterval(timer);timer=null;setTimeout(start,8000)}
+var timer=null,inview=false,kick=null;var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function start(){if(!timer&&!RM)timer=setInterval(function(){if(inview)step(1)},2200)}
+function stop(){clearInterval(timer);timer=null;clearTimeout(kick);kick=setTimeout(start,5000)}
 ['pointerdown','wheel','touchstart'].forEach(function(ev){t.addEventListener(ev,stop,{passive:true})});
-new IntersectionObserver(function(es){inview=es[0].isIntersecting},{threshold:.3}).observe(t);start();
+new IntersectionObserver(function(es){var was=inview;inview=es[0].isIntersecting;if(inview&&!was&&!RM&&timer){clearTimeout(kick);kick=setTimeout(function(){step(1)},600)}},{threshold:.15}).observe(t);start();
 })();
 </script>
 </body>
